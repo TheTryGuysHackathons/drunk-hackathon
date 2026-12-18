@@ -19,6 +19,8 @@ Refresh the app. The Admin controls link appears. You may also edit the boolean 
 
 ## Integration smoke test
 
+If the email-template editor says it cannot find a template named `{{ .ConfirmationURL }}`, return to Authentication > Emails and choose the built-in **Confirm signup** template. `{{ .ConfirmationURL }}` is a variable inside the HTML message, not a template name, search value, or dashboard URL. Edit the message's HTML/source and replace the link there. If easier, replace the entire message body with a heading and the example confirmation anchor from step 5, then save. If the built-in template itself fails to open, inspect a screenshot of the dashboard rather than assuming this is an application or database error.
+
 Automated local checks: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. For desktop/mobile preview navigation, install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Playwright starts the development server if one is not already running. Browser tests expect preview mode (Supabase environment variables unset); they do not create live accounts.
 
 - Sign up two users. Verify duplicate usernames with different case are rejected and neither can choose admin status in signup metadata.
