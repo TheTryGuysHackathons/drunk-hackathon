@@ -103,6 +103,9 @@ td { font-size: 14px; }
 .problem-editor-row > summary { display: flex; justify-content: space-between; gap: 20px; padding: 20px; cursor: pointer; font-size: 16px; }
 .problem-editor-row > summary > span { color: var(--lime); font-size: 13px; }
 .problem-editor-row .problem-edit-form { padding: 0 20px 20px; }
+.manual-solve-form { display: flex; align-items: end; flex-wrap: wrap; gap: 15px; padding: 20px; border-top: 1px solid var(--border); }
+.manual-solve-form label { margin: 0; flex: 1; min-width: 160px; }
+.manual-solve-form p { width: 100%; font-size: 13px; }
 .problem-edit-actions > .button { font-size: 13px; }
 .import-options { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
 input[type=file] { font-size: 13px; padding: 10px; }

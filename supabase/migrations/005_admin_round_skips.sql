@@ -121,6 +121,7 @@ language plpgsql security definer set search_path = '' as $$
 declare s public.game_sections;
 begin
   if not public.is_admin() then raise exception 'Administrator access required.'; end if;
+  if p_section is null or p_section not between 1 and 3 then raise exception 'Expected section is required.'; end if;
   perform 1 from public.games where id = p_game_id and is_active for update;
   if not found then raise exception 'This game is closed.'; end if;
   select * into s from public.game_sections where game_id = p_game_id and started_at is not null order by position desc limit 1;
@@ -135,6 +136,7 @@ language plpgsql security definer set search_path = '' as $$
 declare s public.game_sections;
 begin
   if not public.is_admin() then raise exception 'Administrator access required.'; end if;
+  if p_section is null or p_section not between 1 and 3 then raise exception 'Expected section is required.'; end if;
   perform 1 from public.games where id = p_game_id and is_active for update;
   if not found then raise exception 'This game is closed.'; end if;
   select * into s from public.game_sections where game_id = p_game_id and started_at is not null order by position desc limit 1;

@@ -1,5 +1,7 @@
 -- Apply after 003. Only the trusted server may award automatic solve credit.
 begin;
+comment on column public.game_players.problems is
+  'Authoritative total: unique automatic/admin solve credits plus explicit admin score corrections.';
 
 alter table public.profiles
   add column leetcode_username text check (leetcode_username ~ '^[a-zA-Z0-9_-]{1,40}$'),
@@ -23,10 +25,12 @@ create table public.problem_solves (
   game_id uuid not null,
   user_id uuid not null,
   problem_id uuid not null,
-  leetcode_username text not null,
+  leetcode_username text,
   problem_slug text not null check (problem_slug ~ '^[a-zA-Z0-9-]+$'),
-  submission_id text not null check (submission_id ~ '^[0-9]{1,30}$'),
-  submitted_at timestamptz not null,
+  submission_id text check (submission_id ~ '^[0-9]{1,30}$'),
+  submitted_at timestamptz,
+  source text not null default 'leetcode' check (source in ('leetcode', 'admin')),
+  constraint automatic_solve_has_evidence check (source = 'admin' or (leetcode_username is not null and submission_id is not null and submitted_at is not null)),
   verified_at timestamptz not null default now(),
   primary key(game_id, user_id, problem_id),
   unique(game_id, submission_id),
@@ -146,13 +150,34 @@ begin
 end;
 $$;
 
+create function public.award_manual_solve(p_game_id uuid, p_user_id uuid, p_problem_id uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare v_slug text; v_handle text; v_rows integer;
+begin
+  if not public.is_admin() then raise exception 'Administrator access required.'; end if;
+  perform 1 from public.game_players where game_id = p_game_id and user_id = p_user_id for update;
+  if not found then raise exception 'Player has not joined this game.'; end if;
+  select split_part(url, '/', 5) into v_slug from public.game_problems where game_id = p_game_id and id = p_problem_id;
+  if not found then raise exception 'Problem not found.'; end if;
+  select leetcode_username into v_handle from public.profiles where id = p_user_id;
+  insert into public.problem_solves(game_id, user_id, problem_id, leetcode_username, problem_slug, source)
+    values(p_game_id, p_user_id, p_problem_id, v_handle, v_slug, 'admin') on conflict do nothing;
+  get diagnostics v_rows = row_count;
+  if v_rows = 0 then return false; end if;
+  update public.game_players set problems = problems + 1 where game_id = p_game_id and user_id = p_user_id;
+  return true;
+end;
+$$;
+
 revoke execute on function private.section_end(uuid, integer) from public, anon, authenticated;
 revoke execute on function public.set_leetcode_username(text) from public, anon, authenticated;
 revoke execute on function public.confirm_leetcode_username(uuid, text) from public, anon, authenticated;
 revoke execute on function public.prepare_problem_verification(uuid, uuid) from public, anon, authenticated;
 revoke execute on function public.award_leetcode_solve(uuid, uuid, uuid, text, text, text, timestamptz) from public, anon, authenticated;
+revoke execute on function public.award_manual_solve(uuid, uuid, uuid) from public, anon, authenticated;
 grant execute on function public.set_leetcode_username(text) to authenticated;
 grant execute on function public.confirm_leetcode_username(uuid, text) to authenticated;
 grant execute on function public.prepare_problem_verification(uuid, uuid) to authenticated;
 grant execute on function public.award_leetcode_solve(uuid, uuid, uuid, text, text, text, timestamptz) to service_role;
+grant execute on function public.award_manual_solve(uuid, uuid, uuid) to authenticated;
 commit;

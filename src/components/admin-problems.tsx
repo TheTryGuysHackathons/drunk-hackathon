@@ -9,7 +9,7 @@ import { parseProblemLines } from '@/lib/problems';
 import type { Difficulty, Problem } from '@/lib/types';
 
 export function AdminProblems() {
-  const { game, client, busy, mutate } = useGame();
+  const { game, client, busy, mutate, players } = useGame();
   const [problems, setProblems] = useState<Problem[]>([]);
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
   const [error, setError] = useState('');
@@ -65,6 +65,10 @@ export function AdminProblems() {
           <label>Difficulty<select name="difficulty" defaultValue={problem.difficulty}>{difficulties.map((level) => <option key={level} value={level}>{level}</option>)}</select></label>
           <div className="problem-edit-actions"><a href={problem.url} target="_blank" rel="noopener noreferrer" className="text-button lime">Visit <ArrowUpRight size={14} /></a><button className="button secondary" disabled={busy}>Save changes</button></div>
         </form>
+        <form className="manual-solve-form" onSubmit={async (event) => {
+          event.preventDefault(); const userId = String(new FormData(event.currentTarget).get('user_id'));
+          await mutate('award_manual_solve', { p_game_id: game.id, p_user_id: userId, p_problem_id: problem.id }, 'Solve recorded. Existing credit is never counted twice.');
+        }}><label>Manual credit<select name="user_id" required defaultValue=""><option value="" disabled>Choose a player</option>{players.map((player) => <option key={player.user_id} value={player.user_id}>{player.profiles.username}</option>)}</select></label><button className="button secondary" disabled={busy}>Award solved credit</button><p>Use for an accepted solution that automatic verification cannot find.</p></form>
       </details>)}</div>}
   </section>;
 }
