@@ -11,7 +11,7 @@ Resend setup is superseded for this launch. No SMTP provider, sending domain, Re
 ## Supabase dashboard settings the host must apply
 
 1. In **Authentication > Sign In / Providers > Email** (provider-specific settings), turn **Confirm email** off and save. Keep the Email provider enabled.
-2. Ensure **Allow new users to sign up** is enabled in Auth's user-signup settings. Keep anonymous sign-ins off; these are regular password accounts.
+2. Back out of the Email provider editor to the main **Authentication > Sign In / Providers** page. Look for the **User Signups** section near the top, above the provider list, and enable **Allow new users to sign up**, then save. This is separate from the **Confirm email** toggle inside the Email provider. Keep anonymous sign-ins off; these are regular password accounts.
 3. Set the minimum password length to at least 8 to match the app's signup minimum.
 4. Keep the Site URL as `http://localhost:3000` while testing locally. After deployment, change it to the actual Render HTTPS URL. Future confirmation/recovery flows can use the matching redirect allowlist; this launch does not send confirmation emails.
 5. Ensure migrations 001, 002, and 003 have been applied. No migration 004 is needed for automatic confirmation.
