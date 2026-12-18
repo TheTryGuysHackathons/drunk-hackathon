@@ -4,6 +4,8 @@ The user requested a Next.js drinking/coding game with Aceternity visuals, Supab
 
 All implementation context belongs in this directory. See `architecture.md`, `setup.md`, `timers-and-problems.md`, and `schema-review.md`. Keep these documents current when changing behavior. Never store credentials here.
 
+Current launch policy is in `private-launch.md`: automatically confirm new email/password signups, keep signup open (no allowlist), and privately share the Render URL with friends. Resend/domain setup is deferred. These choices supersede earlier email-verification setup advice.
+
 ## Standing workflow preferences
 
 - Do not read, open, print, or search `.env` files or their local variants. Do not dump environment variables or configuration values. Next.js may load its configuration normally when running the app or build; never expose the values.

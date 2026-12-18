@@ -1,5 +1,7 @@
 # Resend setup status
 
+**Superseded for this launch:** the user has now explicitly chosen automatic signup confirmation with open signup, privately sharing the app with friends. Resend setup is deferred. See `private-launch.md` for the accepted production launch mode. The earlier proposal below is retained as history, not pending work.
+
 The user explicitly requested following https://resend.com/setup.md to help configure Resend for the application. That source was fetched and read. Existing context establishes the email purpose: Supabase authentication/signup verification, not marketing or an incoming inbox. Follow the source's existing-SMTP integration path: configure Supabase SMTP rather than adding a Resend SDK, app-managed email templates, or a Resend secret to Next.js. The app already has a Supabase confirmation route and template instructions.
 
 The user then asked where to put a Resend API key. For this architecture, enter the sending key directly into **Supabase SMTP Settings > Password**, not the project's environment files. Never request or print a secret in chat. The user's standing ban on reading environment files remains in force.

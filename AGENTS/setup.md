@@ -1,11 +1,13 @@
 # Local and Supabase setup
 
+Current launch mode: **open email/password signup with automatic confirmation**. No Resend setup or domain purchase is needed. See [private-launch.md](private-launch.md) for the Render settings and remaining live verification.
+
 1. Run `npm install` and `npm run dev`. Open http://localhost:3000. Without environment variables this is an explicitly labeled, read-only preview.
 2. Create a Supabase project. In the SQL Editor, run migrations `001_initial.sql`, `002_sections_and_problems.sql`, and `003_schema_hardening.sql` from `supabase/migrations/`, in that order, once each. These migrations are not idempotent. If you already applied 001 and 002, run only 003 next. Migration 003 renames the admin column to `is_admin`; use the updated application with all three migrations. Optionally run the read-only `supabase/audit_schema.sql` to inspect deployed constraints, grants, indexes, and RLS.
 3. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project settings. Use the public publishable key, never a secret/service-role key. Restart Next.js after changing environment variables.
 4. Under Authentication > URL Configuration, set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/confirm` to Redirect URLs, then save. No production deployment is needed at this stage. The user plans to host on Render: once the actual HTTPS Render/custom-domain URL exists, set that as Site URL and add its `/auth/confirm` URL. The current email template uses SiteURL, so confirmation emails will follow whichever Site URL is configured.
-5. With Confirm Email enabled, go to Authentication > Emails, select the Confirm signup template, and replace `{{ .ConfirmationURL }}` in the confirmation link's HTML `href` with `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. Save the template. This uses the app's existing token-hash confirmation route. Example link: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm your email</a>`. Keep Next.js running while testing, sign up at `/login`, and open the confirmation email on the same computer (a phone's localhost does not point to the development computer). For a private development project you may instead disable Confirm Email and receive an immediate signup session. Keep your Supabase password settings at least as strong as the app's eight-character signup minimum. Reference: https://supabase.com/docs/guides/getting-started/tutorials/with-nextjs.
-6. Create an account through `/login`, choosing a unique public username, email, and password. Confirm your email if enabled.
+5. In Authentication > Sign In / Providers > Email, turn **Confirm email** off and save. Keep the Email provider and **Allow new users to sign up** enabled; keep anonymous sign-ins off. No SMTP or email-template changes are needed for this launch. Keep Supabase's minimum password length at least 8. Supabase automatically confirms new signups when confirmation is off: https://supabase.com/docs/guides/auth/general-configuration.
+6. Create an account through `/login`, choosing a unique public username, email, and password. You should be signed in immediately without opening an email. If an earlier test account is still unconfirmed, manually confirm that account in Authentication > Users rather than deleting its scores.
 7. Grant the first admin manually in the SQL Editor (substitute your username):
 
 ```sql
@@ -19,6 +21,8 @@ Refresh the app. The Admin controls link appears. You may also edit the boolean 
 
 ## Integration smoke test
 
+The email-provider information below is optional future configuration. For the accepted automatic-confirmation launch, skip SMTP and templates.
+
 Email-template prerequisite: new free-plan Supabase projects require custom SMTP (or another supported custom email sender/paid plan) before template editing. The user encountered this restriction during step 5; earlier advice did not identify this prerequisite. Configure the sender before editing the Confirm signup template. Reference: https://supabase.com/docs/guides/auth/auth-email-templates.
 
 If choosing Resend, its official Supabase instructions require a verified sending domain and API key. Set sender name to `git tipsy`, sender email to an address at that verified domain (for example `auth@your-domain.com`), host to `smtp.resend.com`, port to `465`, username to `resend`, and password to the Resend API key. The example domain/address are placeholders, not configured credentials. Enter the credentials directly into Supabase SMTP Settings; SMTP delivery does not require adding secrets to this Next.js app or configuring SMTP in Render. No production website is needed to verify a domain and use SMTP, but domain ownership and the provider's DNS verification are needed. Reference: https://resend.com/docs/send-with-supabase-smtp.
@@ -30,6 +34,7 @@ If the email-template editor says it cannot find a template named `{{ .Confirmat
 Automated local checks: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. For desktop/mobile preview navigation, install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Playwright starts the development server if one is not already running. Browser tests expect preview mode (Supabase environment variables unset); they do not create live accounts.
 
 - Sign up two users. Verify duplicate usernames with different case are rejected and neither can choose admin status in signup metadata.
+- Verify new signups sign in immediately without receiving a confirmation email. Sign out, sign back in with the correct password, and verify a wrong password fails.
 - Promote one user manually. Have both users join a game. Verify normal users can increment only their own drinks on `/me`, and their coding totals have no edit controls.
 - From the admin list, increment/decrement both counters. Decrement at zero is disabled; RPC also clamps at zero. Ensure both leaderboards reflect changes after polling, including ties.
 - As the ordinary user, attempt direct table updates and `adjust_score` RPC calls: both must fail. `increment_drinks` accepts only a game ID, never another user's ID or a delta.
