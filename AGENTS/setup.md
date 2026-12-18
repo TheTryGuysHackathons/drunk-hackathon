@@ -1,0 +1,38 @@
+# Local and Supabase setup
+
+1. Run `npm install` and `npm run dev`. Open http://localhost:3000. Without environment variables this is an explicitly labeled, read-only preview.
+2. Create a Supabase project. In the SQL Editor, run migrations `001_initial.sql`, `002_sections_and_problems.sql`, and `003_schema_hardening.sql` from `supabase/migrations/`, in that order, once each. These migrations are not idempotent. If you already applied 001 and 002, run only 003 next. Migration 003 renames the admin column to `is_admin`; use the updated application with all three migrations. Optionally run the read-only `supabase/audit_schema.sql` to inspect deployed constraints, grants, indexes, and RLS.
+3. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project settings. Use the public publishable key, never a secret/service-role key. Restart Next.js after changing environment variables.
+4. Under Authentication > URL Configuration, set Site URL to `http://localhost:3000` for development (your HTTPS domain in production), and allow `http://localhost:3000/auth/confirm` plus your production `/auth/confirm` URL as redirect URLs.
+5. With Confirm Email enabled, edit the Confirm Signup email template link to: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. This uses the token-hash confirmation route. For a private development project you may instead disable Confirm Email and receive an immediate signup session. Keep your Supabase password settings at least as strong as the app's eight-character signup minimum.
+6. Create an account through `/login`, choosing a unique public username, email, and password. Confirm your email if enabled.
+7. Grant the first admin manually in the SQL Editor (substitute your username):
+
+```sql
+update public.profiles set is_admin = true where lower(username) = lower('your_username');
+```
+
+Refresh the app. The Admin controls link appears. You may also edit the boolean in the Table Editor. Set it back to false to revoke admin access; RPCs check the database flag on every call, including existing sessions.
+
+8. Open `/admin` and create a game with your preferred section durations, drink intervals, and break length. Select the new game in the game picker, then bulk-import your desired easy/medium/hard LeetCode problems. There is no maximum of 25; 25 is a target per difficulty. Join the game from the overview, and have other signed-in players join too.
+9. Press **Start easy** to start the shared game clock. After each automatic break, press **Start medium** or **Start hard** to resume for everyone. Each player clears due drink checkpoints with their own **Log a drink** button. See [timers-and-problems.md](timers-and-problems.md) for full rules and behavior.
+
+## Integration smoke test
+
+Automated local checks: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. For desktop/mobile preview navigation, install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Playwright starts the development server if one is not already running. Browser tests expect preview mode (Supabase environment variables unset); they do not create live accounts.
+
+- Sign up two users. Verify duplicate usernames with different case are rejected and neither can choose admin status in signup metadata.
+- Promote one user manually. Have both users join a game. Verify normal users can increment only their own drinks on `/me`, and their coding totals have no edit controls.
+- From the admin list, increment/decrement both counters. Decrement at zero is disabled; RPC also clamps at zero. Ensure both leaderboards reflect changes after polling, including ties.
+- As the ordinary user, attempt direct table updates and `adjust_score` RPC calls: both must fail. `increment_drinks` accepts only a game ID, never another user's ID or a delta.
+- Create a second game, join it, and verify scores start at zero and remain independent of the first game. Reload a `?game=` URL and check selection is preserved.
+- End a game. Joining/logging should fail; public standings should remain accessible. Admin corrections and reopening should work.
+- Verify players can see only easy problems after the admin starts easy; wait for a drink checkpoint and confirm links lock until that player logs a drink. Early drinks must not prepay later checkpoints. Settings should reject edits after the first start.
+- At section end, verify the configured break countdown starts and all problem sets lock. At break expiry, verify the next set remains locked until an admin starts it. Prior difficulties must stay hidden after the next starts. After hard ends, players should still be able to log the final drink until an admin manually closes the game.
+- Import more than 25 problems into one difficulty. Verify all are listed for the active section, duplicates are skipped, edits persist, and non-admin direct API requests cannot read future/previous problem rows or write problem data.
+- Sign out, verify personal/admin access is gated, and confirm public leaderboard reads still work.
+- Check mobile layout, keyboard focus, signup errors, email confirmation, and reduced-motion preference.
+
+## Deployment
+
+Deploy to a Next.js-compatible Node host, configure the same public environment variables at build time, set the Supabase Site URL and confirmation redirect to the deployment's HTTPS domain, and run the migration in the intended Supabase project. `npm run build` then `npm start` serves production locally. This repository does not auto-provision or deploy Supabase resources.

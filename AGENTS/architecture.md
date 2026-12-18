@@ -1,0 +1,30 @@
+# Architecture and behavior
+
+- Next.js App Router, TypeScript, React, Tailwind v4, Motion, Lucide icons.
+- `src/app`: home with a shared section timer and independent coding/drinks leaderboards; `/me` for personal counters; `/problems` for difficulty-gated LeetCode sets; `/games` for game discovery; `/login` for signup/login; `/admin` for timing/problem/score controls; `/auth/confirm` for email confirmation.
+- Visual direction: dark olive arcade/developer lounge with lime, lavender and amber accents. Local `Spotlight` and `GlowCard` components implement Aceternity-inspired effects using Motion rather than depending on a proprietary component package. References: https://ui.aceternity.com/components/spotlight and https://ui.aceternity.com/components/card-spotlight. These are original local implementations, not claimed as imported Aceternity source. Respect reduced-motion preferences. No external fonts or images are needed.
+- Supabase email/password authentication uses `@supabase/ssr`, cookie-backed browser/server clients and `src/proxy.ts` for session refresh. Supabase stores passwords; the application never stores passwords in profiles.
+- Signup requires a self-selected public username, 3–24 ASCII letters/numbers/underscores. A case-insensitive unique index prevents duplicate handles. The auth trigger creates a profile transactionally and always uses the default false admin flag, ignoring admin metadata.
+- The global boolean is named exactly `profiles.is_admin`. Change it only through privileged SQL or Supabase's Table Editor. No grant-admin endpoint, UI, or profile update grants exist.
+- `games` holds independent games and their active flag. `game_players` has a composite game/user key and both nonnegative counters. Closing games preserves leaderboards, blocks joining/drink logging, and permits admin corrections. Games may run simultaneously.
+- Public leaderboards expose usernames, admin boolean, identifiers, and game counters; email addresses remain in Supabase Auth. All signed-in players can join active games.
+- Leaderboard tables have RLS enabled and only SELECT grants for anon/authenticated roles; problem rows additionally require authenticated, stage-appropriate access. All writes go through security-definer RPCs with an empty search path, qualified references, explicit auth/admin checks, and execute grants restricted to authenticated users. No service-role key is used in the app.
+- Atomic database increments prevent lost score updates. Row locks serialize joining/incrementing against game closure. Admin adjustments are limited to +/-1 and clamp at zero. Regular users cannot decrement or edit coding counts, including via direct API calls.
+- `GameProvider` loads the session, games and players, polls current scores every 5 seconds while visible, and refreshes after writes. The selected game is in `?game=<uuid>`, so personal/admin URLs can be shared and refreshed. `game_players` joins profiles for display. Competition ranks handle ties as 1,1,3; alphabetical ordering resolves visual ties only.
+- Without both public environment values, the app uses explicitly labeled read-only demo data. Demo auth and score changes are disabled. Connecting Supabase replaces sample data with real data; no sample accounts are inserted into the database.
+- `.env.local` must remain ignored. The only required keys are the public Supabase project URL and publishable key. No project was provisioned or migration applied remotely by this implementation.
+- `.gitignore` excludes installed npm dependencies, local npm cache/debug logs, coverage output, Next.js build output, TypeScript caches, local environment files, and browser test artifacts. Keep `package.json` and `package-lock.json` tracked for reproducible installs.
+
+## Validation
+
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Unit tests verify independent leaderboard ordering, nonmutation, and tied/missing player ranks. `tests/database.test.ts` runs the actual migration in PGlite (embedded PostgreSQL), stubbing Supabase's auth schema and JWT identity. It verifies case-insensitive username uniqueness, ignored admin signup metadata, no client-side self-promotion or direct score updates, admin-only creation/adjustments, per-game isolation, clamping at zero, active-game requirements, and public read/authenticated write permissions. This validates SQL behavior without connecting a remote Supabase project.
+
+`npm run test:browser` runs Playwright on desktop Chromium and a mobile viewport. Install its browser with `npx playwright install chromium` first. The preview checks cover leaderboards, horizontal overflow, browser errors, game selection and persistence, personal navigation, setup instructions, and unauthorized admin UI. The game selector is disabled until hydration so an early interaction cannot be silently lost.
+
+Validation completed: ESLint, TypeScript, leaderboard/database tests, production build, and all ten Playwright checks passed. The default Turbopack build failed to bind a worker port in the execution environment; scripts explicitly select webpack, with a successful production build. Next.js auto-generated root agent instructions are disabled in `next.config.ts` to keep project context in `AGENTS/`, as requested. Local development allows the `127.0.0.1` origin for browser checks. Follow `setup.md` for the remaining real Supabase integration smoke test; no remote auth/email delivery has been tested.
+
+## Scope choices and future work
+
+No invite codes, password reset UI, username editing, realtime subscription dependency, custom submission/grading engines, or user-facing delete flow. Admins update solved totals after grading elsewhere. Add these only if requested. The username is a display handle; login uses email/password. The visual design can be replaced when the user supplies assets.
+
+See `timers-and-problems.md` for the three-section scheduler, checkpoint ledger, problem RLS, admin timing settings, and bulk editor. Apply all three SQL migrations in sequence. See `schema-review.md` for the forward migration, admin-column rename, URL uniqueness, and deletion semantics.

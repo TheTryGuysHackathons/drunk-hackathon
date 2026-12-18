@@ -1,1 +1,12 @@
-# Drunk Hackathon
+# git tipsy — Drunk Hackathon
+
+A Next.js + Supabase hackathon game with credential login, player-chosen usernames, separate game leaderboards for drinks and coding problems, personal drink logging, and manual admin score controls.
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Without Supabase configuration, the site displays a labeled read-only preview.
+
+Complete project context is in [AGENTS/README.md](AGENTS/README.md), with [setup instructions](AGENTS/setup.md) and [architecture](AGENTS/architecture.md). Run all three included SQL migrations in order, configure `.env.local`, sign up, and manually set `profiles.is_admin` to grant admin access.
