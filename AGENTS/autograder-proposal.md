@@ -24,3 +24,21 @@ For a next-day launch, retain manual grading as a fallback. Automated grading fo
 ## Decisions needed
 
 First clarify whether players should submit code inside this app or keep submitting on LeetCode and import/verify its verdicts. Those are different integrations. For in-app grading, choose the language(s), runner service/access, and test/harness format, then implement a narrow initial slice before expanding.
+
+## Follow-up: reuse LeetCode's own judge
+
+The user asked whether LeetCode or a third party exposes an API that runs LeetCode tests and returns a boolean. Research did not identify a documented, supported public service for third-party apps to submit arbitrary code to LeetCode's judge. Unofficial submission integrations exist (for example https://github.com/kawre/leetcode.nvim), but use LeetCode login/session cookies and internal interfaces, and document expired-session/API-restriction failures. Do not present this as an officially supported integration or ask users to paste account cookies into chat.
+
+The lower-effort proposal for this app is **accepted-submission verification**:
+
+1. Associate each player with a LeetCode username, with the host confirming that mapping for the friend group.
+2. Players solve and submit on LeetCode itself, which performs the judging.
+3. A Verify button triggers a server-side lookup of that player's visible recent accepted submissions.
+4. Match the exact problem slug and submission time within the correct game section, check membership/access rules and award credit only once per player/game/problem.
+5. Preserve manual admin grading when the service cannot verify a solve.
+
+An available third-party example is https://github.com/alfaarghya/alfa-leetcode-api. Its README documents `/:username/acSubmission` for the last 20 accepted submissions. This is an unofficial statistics/recent-results wrapper, not a judge or a service that submits new code. Recent-history limits, visibility, provider failures, and throttling make it unsuitable as an infallible pass/fail oracle. An unavailable API or a missing item in a limited feed must mean **not verified / unavailable**, not a failed solution. Use bounded on-demand checks and persist successful evidence rather than repeatedly fetching every problem. No live user histories were queried during research.
+
+If the user is willing to change problem platforms, Codeforces has documented submission-history APIs: https://codeforces.com/apiHelp/methods#user.status and https://codeforces.com/apiHelp/objects#Submission. A settled accepted submission uses verdict `OK`; matching timestamps and problem identity remain necessary. This would require revising the current LeetCode-only URL constraints and problem selection, so it is an alternative only, not an implemented change. Its history API does not itself provide arbitrary code execution through our app.
+
+No LeetCode result integration, schema migration, platform change, or account linking has been implemented or selected yet.
