@@ -1,5 +1,7 @@
 # Schema review and migration 003
 
+This records the review at migration 003. Later verification/round-control migrations 004 and 005 are described in `verification-implementation.md`; current installations should apply all five. The read-only audit also includes the newer solve table/functions when present, while remaining usable before those migrations.
+
 ## Scope and deployment state
 
 The user has applied migrations 001 and 002 to Supabase and is configuring environment variables (setup step 3). They asked to review eight schema concerns before adding application data. They then explicitly removed the original camelCase naming requirement and approved using `is_admin`.

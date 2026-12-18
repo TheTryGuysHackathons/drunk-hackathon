@@ -6,6 +6,8 @@ All implementation context belongs in this directory. See `architecture.md`, `se
 
 Current launch policy is in `private-launch.md`: automatically confirm new email/password signups, keep signup open (no allowlist), and privately share the Render URL with friends. Resend/domain setup is deferred. These choices supersede earlier email-verification setup advice.
 
+`verification-implementation.md` covers the approved LeetCode accepted-result integration, required signup handles, admin skips, Rules/scoreboard navigation, and pending rules PDF. Apply migrations 004/005 after 003 and configure the server-only verification key. The Windows PDF path is inaccessible here; its content has not been incorporated.
+
 Deferred issues are tracked in `known-issues.md`, including an unconfirmed Brave crash while entering a space in a signup username and a separate Grammarly hydration warning. The user requested revisiting these later.
 
 ## Standing workflow preferences

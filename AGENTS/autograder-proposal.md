@@ -1,5 +1,7 @@
 # Autograder feasibility — proposal only
 
+**Status update:** the user approved the accepted-submission verification approach below. It is now implemented; see `verification-implementation.md`. Earlier Judge0/in-app execution ideas remain unselected, and LeetCode still performs all judging.
+
 The user asked whether an autograder could be incorporated into the app. This is exploratory; no runner/provider, supported languages, grading policy, or implementation has been selected. No new application code, migrations, accounts, API keys, or infrastructure were created.
 
 ## Suggested approach

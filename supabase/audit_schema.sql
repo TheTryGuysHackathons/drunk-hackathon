@@ -7,22 +7,22 @@ select c.conrelid::regclass as table_name, c.conname,
 from pg_constraint c
 join pg_namespace n on n.oid = c.connamespace
 where n.nspname = 'public' and c.conrelid in (
-  'public.profiles'::regclass, 'public.games'::regclass, 'public.game_players'::regclass,
-  'public.game_sections'::regclass, 'public.drink_checkins'::regclass, 'public.game_problems'::regclass
+  select t.oid from pg_class t join pg_namespace ns on ns.oid = t.relnamespace
+  where ns.nspname = 'public' and t.relname in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems', 'problem_solves')
 )
 order by c.conrelid::regclass::text, c.conname;
 
 select tablename, indexname, indexdef from pg_indexes
-where schemaname = 'public' and tablename in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems')
+where schemaname = 'public' and tablename in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems', 'problem_solves')
 order by tablename, indexname;
 
 select c.relname as table_name, c.relrowsecurity as rls_enabled
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
-where n.nspname = 'public' and c.relname in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems');
+where n.nspname = 'public' and c.relname in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems', 'problem_solves');
 
 select schemaname, tablename, policyname, roles, cmd, qual, with_check
 from pg_policies where schemaname = 'public'
-  and tablename in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems')
+  and tablename in ('profiles', 'games', 'game_players', 'game_sections', 'drink_checkins', 'game_problems', 'problem_solves')
 order by tablename, policyname;
 
 -- Role/table and role/column checks catch grants even when no data exists.
@@ -47,6 +47,7 @@ where n.nspname in ('public', 'private') and p.proname in (
   'handle_new_user', 'is_admin', 'join_game', 'increment_drinks', 'adjust_score',
   'create_game', 'set_game_active', 'get_game_state', 'can_access_problems',
   'update_game_settings', 'start_next_section', 'save_problem', 'bulk_add_problems',
-  'checkpoints', 'canonical_problem_url', 'normalize_problem_url'
+  'checkpoints', 'canonical_problem_url', 'normalize_problem_url', 'section_end', 'break_end',
+  'set_leetcode_username', 'confirm_leetcode_username', 'prepare_problem_verification', 'award_leetcode_solve', 'award_manual_solve', 'skip_round', 'skip_break'
 )
 order by p.oid::regprocedure::text, r.role_name;

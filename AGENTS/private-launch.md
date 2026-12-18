@@ -14,7 +14,7 @@ Resend setup is superseded for this launch. No SMTP provider, sending domain, Re
 2. Back out of the Email provider editor to the main **Authentication > Sign In / Providers** page. Look for the **User Signups** section near the top, above the provider list, and enable **Allow new users to sign up**, then save. This is separate from the **Confirm email** toggle inside the Email provider. Keep anonymous sign-ins off; these are regular password accounts.
 3. Set the minimum password length to at least 8 to match the app's signup minimum.
 4. Keep the Site URL as `http://localhost:3000` while testing locally. After deployment, change it to the actual Render HTTPS URL. Future confirmation/recovery flows can use the matching redirect allowlist; this launch does not send confirmation emails.
-5. Ensure migrations 001, 002, and 003 have been applied. No migration 004 is needed for automatic confirmation.
+5. Ensure migrations 001–005 have been applied in order. Automatic email confirmation is still only a dashboard setting; migrations 004/005 implement LeetCode verification and admin round controls.
 
 This is a hosted Supabase Auth setting, not a client flag or a database-row default. It must be changed in the dashboard (or through authorized administrative tooling); frontend code cannot enable it. The assistant has not accessed or changed the live setting.
 
@@ -35,8 +35,9 @@ The target is a **Node.js Web Service**, because this Next.js app uses server-si
 | Node version | A current supported Node 22.18+ or Node 24 release |
 | Public Supabase URL | Set `NEXT_PUBLIC_SUPABASE_URL` in Render's Environment settings |
 | Public Supabase publishable key | Set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Render's Environment settings |
+| Verification server credential | Set `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), server-only |
 
-The two public variables must be present **before the build**, because Next.js bundles them into browser code. Changing them requires rebuilding/redeploying. Do not use a Supabase service-role key or a Resend key. Do not paste secrets into repository files or chat, and continue honoring the user's ban on reading `.env` files.
+The two public variables must be present **before the build**, because Next.js bundles them into browser code. Changing them requires rebuilding/redeploying. Never use the server secret as either public variable. The separate server credential is used only by the verification API to award trusted points and is never included in browser code. No Resend key is needed. Do not paste secrets into repository files or chat, and continue honoring the user's ban on reading `.env` files.
 
 The existing start script binds to `0.0.0.0`; Next.js uses Render's `PORT` environment variable. The app requires a working Supabase connection for production: `next.config.ts` rejects production builds/starts with missing public Supabase configuration, identifying variable names without printing values. Read-only sample mode remains available in development.
 

@@ -14,7 +14,7 @@ Breaks default to 15 minutes. Admins configure all six duration/interval values 
 
 ## State and authority
 
-Apply `001_initial.sql`, `002_sections_and_problems.sql`, and `003_schema_hardening.sql` in order to a new Supabase project. The second migration also backfills three waiting sections for any games already present. It adds `game_sections`, `drink_checkins`, and `game_problems`, plus game creator/break metadata. The creator is captured from the authenticated admin, never trusted from a client-supplied user ID. Existing global admins can manage all games.
+Apply migrations 001–005 in filename order to a new Supabase project. Migrations 004/005 extend this flow with verified LeetCode solves and admin skip controls; see `verification-implementation.md`. The second migration also backfills three waiting sections for any games already present. It adds `game_sections`, `drink_checkins`, and `game_problems`, plus game creator/break metadata. The creator is captured from the authenticated admin, never trusted from a client-supplied user ID. Existing global admins can manage all games.
 
 `get_game_state(game_id)` returns the database timestamp, effective phase, section timestamps/configuration, and only the caller's checkpoint state. Anonymous callers get public timing information without any player's obligations. Timer phases are derived from persisted timestamps, so no cron job or connected host browser is needed to advance elapsed time.
 
