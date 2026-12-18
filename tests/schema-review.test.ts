@@ -32,7 +32,7 @@ test('reviewed schema enforces roles, unique canonical links, constraints, and d
           has_table_privilege($1, 'public.profiles', 'UPDATE') as update_profiles`, [role])).rows[0];
       assert.deepEqual(grants, { insert_admin: false, update_admin: false, update_profiles: false });
     }
-    await db.query('insert into auth.users values ($1, $2), ($3, $4)', [owner, { username: 'owner', isAdmin: true, is_admin: true }, player, { username: 'player', is_admin: true }]);
+    await db.query('insert into auth.users values ($1, $2), ($3, $4)', [owner, { username: 'owner', leetcode_username: 'owner_lc', isAdmin: true, is_admin: true }, player, { username: 'player', leetcode_username: 'player_lc', is_admin: true }]);
     assert((await db.query<{ is_admin: boolean }>('select is_admin from public.profiles')).rows.every((row) => !row.is_admin));
     await db.query('update public.profiles set is_admin = true where id = $1', [owner]);
     await as(owner);
@@ -86,7 +86,7 @@ test('reviewed schema enforces roles, unique canonical links, constraints, and d
 test('migration 003 refuses conflicting existing problems and rolls back without data loss', async () => {
   const db = await databaseThrough(2);
   try {
-    await db.query("insert into auth.users values ($1, '{\"username\":\"owner\"}')", [owner]);
+    await db.query("insert into auth.users values ($1, '{\"username\":\"owner\",\"leetcode_username\":\"owner_lc\"}')", [owner]);
     await db.query('update public.profiles set "isAdmin" = true where id = $1', [owner]);
     await db.exec(await readFile(new URL('../supabase/audit_schema.sql', import.meta.url), 'utf8'));
     const game = (await db.query<{ id: string }>("insert into public.games(name) values ('Existing game') returning id")).rows[0].id;
@@ -107,7 +107,7 @@ test('migration 003 refuses conflicting existing problems and rolls back without
 test('an interval longer than its section still produces the required final checkpoint', async () => {
   const db = await databaseThrough();
   try {
-    await db.query("insert into auth.users values ($1, '{\"username\":\"owner\"}')", [owner]);
+    await db.query("insert into auth.users values ($1, '{\"username\":\"owner\",\"leetcode_username\":\"owner_lc\"}')", [owner]);
     await db.query('update public.profiles set is_admin = true where id = $1', [owner]);
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [owner]);
     await db.exec('set role authenticated');
