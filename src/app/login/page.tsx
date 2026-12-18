@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [error, setError] = useState(params.get('error') ? 'That confirmation link is invalid or expired. Please sign in or request a new signup email.' : '');
+  const [error, setError] = useState(params.get('error') ? 'That link is invalid or expired. Please sign in with your email and password.' : '');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!client) return;
     setBusy(true); setError(''); setMessage('');
@@ -22,12 +22,13 @@ export default function LoginPage() {
     const password = String(form.get('password'));
     try {
       if (signup) {
-        const { data, error } = await client.auth.signUp({ email, password, options: { data: { username: String(form.get('username')).trim() }, emailRedirectTo: `${window.location.origin}/auth/confirm` } });
+        const { data, error } = await client.auth.signUp({ email, password, options: { data: { username: String(form.get('username')).trim() } } });
         if (error) throw error;
         if (data.session) { router.push('/'); router.refresh(); }
-        else setMessage('Check your email to confirm your account, then sign in. If signup failed, try another username or sign in to your existing account.');
+        else setMessage('We couldn’t sign you in automatically. Try the Sign in tab, or contact the host for help.');
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error?.code === 'email_not_confirmed') throw new Error('Your account is not active yet. Ask the host to activate it.');
         if (error) throw error;
         router.push('/'); router.refresh();
       }
