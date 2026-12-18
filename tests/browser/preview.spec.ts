@@ -4,7 +4,7 @@ test('preview leaderboards render without horizontal overflow or browser errors'
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Good code. Great spirits.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Friday Night Hack', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The code club' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The sip squad' })).toBeVisible();
   await expect(page.getByText('You’re exploring a preview.')).toBeVisible();
