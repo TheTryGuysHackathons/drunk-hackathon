@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { GameProvider } from '@/components/game-provider';
 import { Shell } from '@/components/shell';
 import './globals.css';
+import './readability.css';
 
 export const metadata: Metadata = { title: 'git tipsy — Commit. Sip. Repeat.', description: 'Your hackathon, with a twist. Track drinks, solve coding problems, and follow your game’s leaderboards.' };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

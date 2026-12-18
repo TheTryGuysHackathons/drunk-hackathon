@@ -70,7 +70,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const loadPlayers = useCallback(async () => {
     if (!client || !game) { setPlayers(demo && game?.id === 'demo' ? demoPlayers : []); return; }
-    const { data, error } = await client.from('game_players').select('*, profiles!inner(id, username, is_admin)').eq('game_id', game.id);
+    const { data, error } = await client.from('game_players').select('*, profiles!inner(id, username, is_admin, leetcode_username, leetcode_verified)').eq('game_id', game.id);
     if (error) { setError(error.message); return; }
     setPlayers((data ?? []) as unknown as Player[]);
   }, [client, game, demo]);
@@ -104,9 +104,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!client || busy) return false;
     setBusy(true); setError(null); setNotice(null);
     try {
-      const { error } = await client.rpc(name, args);
+      const { data, error } = await client.rpc(name, args);
       if (error) throw error;
-      await refresh(); await loadPlayers(); await syncState(); setNotice(success); return true;
+      await refresh();
+      if (name === 'create_game' && typeof data === 'string') {
+        setSelectedId(data); window.history.replaceState(null, '', `${window.location.pathname}?game=${data}`);
+      }
+      await loadPlayers(); await syncState(); setNotice(success); return true;
     } catch (e) { setError(e && typeof e === 'object' && 'message' in e ? String(e.message) : 'That update failed. Please try again.'); return false; }
     finally { setBusy(false); }
   }

@@ -1,0 +1,199 @@
+/* Readable type and compact game screens. Keep instructions in Rules/details. */
+body { font-size: 16px; line-height: 1.5; }
+p { font-size: 14px; }
+input, select, textarea { font-size: 16px; }
+label { font-size: 14px; }
+label small, code { font-size: 12px; }
+.button, .button-small, .text-button { font-size: 14px; }
+.button-small { padding: 9px 12px; }
+.eyebrow, .tiny { font-size: 11px; letter-spacing: 1px; }
+.sidebar-label { font-size: 11px; letter-spacing: 1px; }
+.nav-link { font-size: 14px; }
+.sidebar-bottom { margin-top: auto; padding-top: 24px; font-size: 12px; }
+.sidebar-bottom small { display: none; }
+.breadcrumb, .breadcrumb strong { font-size: 13px; }
+.topbar-actions { gap: 16px; min-width: 0; }
+.score-link { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--lime); white-space: nowrap; }
+.score-link:hover, .user-chip:hover { color: #e2fbb6; }
+.user-chip { font-size: 14px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-chip .avatar { flex-shrink: 0; }
+.preview-banner { font-size: 12px; }
+.page-topline .eyebrow { font-size: 11px; }
+.game-select { font-size: 13px; }
+.game-select select { font-size: 13px; }
+.hero.hero-compact { display: block; min-height: 0; padding: 20px 0 18px; }
+.hero-compact h1 { font-size: clamp(34px, 4vw, 52px); line-height: 1.15; letter-spacing: -1.6px; overflow-wrap: anywhere; }
+.hero-compact .hero-copy > p { font-size: 15px; max-width: 700px; margin: 14px 0 20px; }
+.hero-compact .hero-actions { margin-top: 20px; gap: 22px; }
+.hero-compact .hero-actions .text-button { font-size: 14px; }
+.stats-grid { margin: 20px 0 28px; }
+.stat-top > .mono { font-size: 11px; letter-spacing: .8px; }
+.stat-value { font-size: 42px; }
+.stat-value > span { font-size: 14px; }
+.section-title h2 { font-size: 27px; }
+.section-title .eyebrow { display: none; }
+.live-badge, .pill { font-size: 10px; letter-spacing: .4px; }
+.leaderboard-header h2 { font-size: 21px; }
+.leaderboard-header .pill { display: none; }
+.table-heading { font-size: 11px; letter-spacing: .7px; }
+.player-name { font-size: 15px; }
+.leader-tag { font-size: 9px; }
+.player-name > small { font-size: 9px; }
+.rank { font-size: 13px; }
+.ranking-list li { min-height: 74px; }
+.score { font-size: 22px; }
+.score > span { font-size: 11px; }
+.leaderboard-footer { font-size: 12px; }
+.page-description { font-size: 16px; margin: 14px 0 26px; }
+.page-actions { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 16px 0 26px; }
+.page-actions > p { font-size: 15px; }
+.timer-header .eyebrow { font-size: 12px; }
+.timer-layout h2 { font-size: 22px; }
+.timer-layout p { font-size: 14px; }
+.timeline-step { padding: 14px; }
+.timeline-step strong { font-size: 15px; }
+.timeline-step small { font-size: 12px; }
+.timeline-step > span:last-child { font-size: 9px; }
+.timer-actions { flex-wrap: wrap; }
+.timer-actions > span { font-size: 12px; }
+.timer-actions > .button { font-size: 14px; }
+.round-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.round-controls:empty { display: none; }
+.drink-progress strong { font-size: 18px; }
+.drink-progress p { font-size: 13px; }
+.drink-progress .eyebrow { font-size: 11px; }
+.empty-state p, .empty-state strong { font-size: 15px; }
+.personal-stat p, .drink-card p { font-size: 14px; }
+.drink-card small { font-size: 12px; }
+.personal-stat .eyebrow { font-size: 11px; }
+.auth-tabs button { font-size: 15px; }
+.narrow-page { max-width: 580px; }
+.setup-card p, .setup-card ol { font-size: 14px; }
+.game-card p { font-size: 15px; }
+.game-dialog p { font-size: 15px; }
+.notification-toggle { font-size: 12px; }
+.problem-stage-tabs strong { font-size: 15px; }
+.problem-stage-tabs span { font-size: 10px; }
+.problem-stage-tabs > div { flex-wrap: wrap; }
+.problem-stage-tabs span { width: 100%; margin-left: 0; }
+.problem-list li { gap: 15px; flex-wrap: wrap; }
+.problem-list li > strong { font-size: 16px; flex: 1; }
+.problem-list li > .mono { font-size: 13px; }
+.problem-list .button { min-width: 120px; }
+.problem-note { font-size: 12px; }
+.problem-list-title > .pill { font-size: 10px; }
+.admin-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }
+.admin-tabs button { padding: 12px 18px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--muted); font-size: 15px; }
+.admin-tabs button.selected { color: var(--lime); border-color: #526b36; background: #223119; }
+.admin-leetcode { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.admin-table-card th:first-child { width: auto; }
+.admin-table-card table { min-width: 760px; }
+th, .admin-title p { font-size: 13px; }
+td { font-size: 14px; }
+.admin-correction-note, .field-description { font-size: 13px; }
+.timing-fields legend { font-size: 16px; }
+.timing-fields legend > span { font-size: 12px; }
+.timing-section > strong { font-size: 16px; }
+.timing-section label { font-size: 13px; }
+.timing-fields p { font-size: 13px; }
+.admin-problems { margin-top: 30px; }
+.admin-problems select, textarea { font-size: 15px; }
+.problem-editor-tabs button { font-size: 15px; }
+.problem-editor-tabs span { font-size: 12px; }
+.problem-editor-row > summary { display: flex; justify-content: space-between; gap: 20px; padding: 20px; cursor: pointer; font-size: 16px; }
+.problem-editor-row > summary > span { color: var(--lime); font-size: 13px; }
+.problem-editor-row .problem-edit-form { padding: 0 20px 20px; }
+.problem-edit-actions > .button { font-size: 13px; }
+.import-options { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+input[type=file] { font-size: 13px; padding: 10px; }
+.leetcode-account { margin-bottom: 26px; }
+.leetcode-account form { max-width: 650px; }
+.account-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.account-actions > .button { margin-left: auto; }
+.rules-page { max-width: 1000px; }
+.rules-section { padding: 26px 30px; margin-top: 22px; }
+.rules-section h2 { font-size: 23px; margin-bottom: 16px; }
+.rules-section ol, .rules-section ul { padding-left: 24px; margin: 0; }
+.rules-section li { padding-left: 5px; margin: 11px 0; color: #bac6ae; font-size: 16px; line-height: 1.8; }
+.rules-section a { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
+.rules-section p { font-size: 15px; margin-top: 18px; }
+footer { font-size: 12px; padding-bottom: 35px; }
+
+@media (max-width: 1100px) {
+  .leaderboard-header { padding: 20px 16px; }
+  .player-name { font-size: 14px; }
+  .timeline-step small { font-size: 11px; }
+  .stat-top > .mono { font-size: 10px; }
+}
+@media (max-width: 960px) {
+  .nav-link { font-size: 0; }
+  .breadcrumb { display: none; }
+  .topbar { justify-content: flex-end; }
+}
+@media (max-width: 720px) {
+  input, select, textarea, .admin-problems select, .admin-problems textarea { font-size: 16px; }
+  .topbar { padding: 0 15px; }
+  .topbar-actions { width: 100%; justify-content: flex-end; gap: 12px; }
+  .score-link { font-size: 12px; margin-right: auto; gap: 5px; }
+  .user-chip { max-width: 140px; font-size: 12px; }
+  .topbar .button-small { font-size: 12px; }
+  .main-shell main { padding: 20px 16px; }
+  .preview-banner { font-size: 11px; }
+  .page-topline { align-items: flex-start; flex-wrap: wrap; }
+  .page-topline .eyebrow { font-size: 10px; }
+  .game-select { font-size: 12px; max-width: 100%; }
+  .game-select select { font-size: 12px; max-width: 190px; }
+  .hero.hero-compact { padding: 12px 0 20px; }
+  .hero-compact h1 { font-size: 36px; }
+  .hero-compact .hero-actions { gap: 18px; flex-wrap: wrap; }
+  .hero-compact .hero-actions .button, .hero-compact .hero-actions .text-button { font-size: 14px; }
+  .stats-grid { gap: 10px; }
+  .stat-card .card-content { padding: 18px 12px; }
+  .stat-top > .mono { font-size: 10px; letter-spacing: 0; }
+  .stat-top svg { display: none; }
+  .stat-value { font-size: 32px; display: block; margin-top: 12px; }
+  .stat-value > span { display: block; font-size: 12px; margin-top: 3px; }
+  .section-title h2 { font-size: 24px; }
+  .live-badge { font-size: 10px; }
+  .leaderboard-header h2 { font-size: 21px; }
+  .table-heading { font-size: 10px; }
+  .leaderboard-footer { font-size: 11px; }
+  .player-name { font-size: 14px; }
+  .timer-header .eyebrow { font-size: 11px; }
+  .timer-header .pill { font-size: 9px; }
+  .timer-layout h2 { font-size: 20px; }
+  .timer-layout p { font-size: 14px; }
+  .timeline-step small { font-size: 11px; }
+  .timeline-step > span:last-child { font-size: 9px; }
+  .timer-actions > span { font-size: 12px; }
+  .drink-progress strong { font-size: 17px; }
+  .drink-progress p { font-size: 13px; }
+  .drink-progress .eyebrow { font-size: 10px; }
+  .page-actions { flex-direction: column; align-items: flex-start; }
+  .personal-side { grid-template-columns: 1fr; }
+  .personal-stat .eyebrow { font-size: 11px; }
+  .personal-stat p { font-size: 14px; }
+  .problem-stage-tabs { grid-template-columns: 1fr; }
+  .problem-stage-tabs > div { padding: 14px; }
+  .problem-stage-tabs strong { font-size: 15px; }
+  .problem-stage-tabs span { font-size: 11px; width: auto; margin-left: auto; }
+  .problem-list li > strong { font-size: 15px; }
+  .problem-list li > a { font-size: 13px; width: auto; margin: 5px 0 0; }
+  .problem-list .button { margin-left: auto; }
+  .timing-grid { grid-template-columns: 1fr; gap: 12px; }
+  .timing-section { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .timing-section > strong { grid-column: 1 / -1; margin: 0; }
+  .timing-section label { font-size: 13px; }
+  .timing-fields legend > span { font-size: 12px; }
+  .admin-tabs { gap: 8px; }
+  .admin-tabs button { font-size: 13px; padding: 11px 12px; }
+  .problem-editor-tabs button { font-size: 14px; }
+  .problem-editor-tabs span { font-size: 11px; }
+  .import-options { grid-template-columns: 1fr; gap: 0; }
+  .game-dialog p { font-size: 14px; }
+  .notification-toggle { font-size: 11px; }
+  .rules-section { padding: 22px 18px; }
+  .rules-section h2 { font-size: 21px; }
+  .rules-section li { font-size: 15px; }
+  footer { flex-direction: row; font-size: 12px; }
+}

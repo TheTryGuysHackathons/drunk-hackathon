@@ -1,4 +1,4 @@
-export type Profile = { id: string; username: string; is_admin: boolean };
+export type Profile = { id: string; username: string; is_admin: boolean; leetcode_username?: string | null; leetcode_verified?: boolean };
 export type Game = { id: string; name: string; description: string; is_active: boolean; created_at: string; break_seconds?: number };
 export type Player = { game_id: string; user_id: string; drinks: number; problems: number; joined_at: string; profiles: Profile };
 export type ScoreField = 'drinks' | 'problems';
