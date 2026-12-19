@@ -13,13 +13,15 @@ export function parseAcceptedSubmissions(payload: unknown): AcceptedSubmission[]
   return payload.acSubmission.map((value: unknown) => {
     if (!value || typeof value !== 'object') throw new Error('Invalid submission.');
     const row = value as Record<string, unknown>;
-    const id = String(row.id ?? '');
+    const id = typeof row.id === 'string' || Number.isSafeInteger(row.id) ? String(row.id) : '';
     const slug = row.titleSlug;
-    const timestamp = Number(row.timestamp);
+    const timestamp = typeof row.timestamp === 'string' && /^[0-9]+$/.test(row.timestamp)
+      ? Number(row.timestamp) : row.timestamp;
     // This is specifically the accepted-only feed. Reject contradictory verdicts.
     if (row.statusDisplay !== undefined && row.statusDisplay !== 'Accepted') throw new Error('Unexpected submission verdict.');
     if (!/^[0-9]{1,30}$/.test(id) || typeof slug !== 'string' || !/^[a-zA-Z0-9-]+$/.test(slug)
-      || !Number.isSafeInteger(timestamp) || timestamp < 1 || timestamp > 4102444800) throw new Error('Invalid submission fields.');
+      || typeof timestamp !== 'number' || !Number.isSafeInteger(timestamp)
+      || timestamp < 1 || timestamp > 4102444800) throw new Error('Invalid submission fields.');
     return { id, slug: slug.toLowerCase(), submittedAt: new Date(timestamp * 1000).toISOString() };
   });
 }
