@@ -10,6 +10,10 @@ export type GameState = {
   game_id: string; server_now: string; phase: GamePhase; section: number; difficulty: Difficulty; break_seconds: number;
   section_started_at: string | null; section_end_at: string | null; break_end_at: string | null;
   next_checkpoint_at: string | null; drinks_due: number; section_remaining: number; section_total: number;
+  wheel_available?: boolean;
   sections: GameSection[]; checkpoints: Checkpoint[];
 };
 export type Problem = { id: string; game_id: string; difficulty: Difficulty; title: string; url: string; created_at: string };
+export type WheelEntry = { id: string; label: string };
+export type WheelAssignment = WheelEntry & Pick<Checkpoint, 'section_position' | 'checkpoint'>;
+export type GameWheel = { entries: WheelEntry[]; pending: WheelAssignment | null };

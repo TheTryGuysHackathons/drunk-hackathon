@@ -14,6 +14,10 @@ async function mockGame(page: Page, admin = false, waiting = false) {
   const solves: { problem_id: string }[] = [];
   const calls: { name: string; args: Record<string, unknown> }[] = [];
   let verificationUnavailable = false;
+  let checkpointDue = false;
+  let wheelEntries: { id: string; label: string }[] = [];
+  let pendingWheel: { id: string; label: string; section_position: number; checkpoint: number } | null = null;
+  let entrySequence = 0;
   let section = 1;
   let phase = waiting ? 'waiting' : 'running';
   let sectionStart = waiting ? null : started;
@@ -53,7 +57,28 @@ async function mockGame(page: Page, admin = false, waiting = false) {
         if (name !== 'get_game_state') calls.push({ name, args });
         if (name === 'get_game_state') return respond({ game_id: gameId, server_now: new Date().toISOString(), phase, section, difficulty: sections[section - 1].difficulty, break_seconds: 900,
           section_started_at: sectionStart, section_end_at: end, break_end_at: breakEnd, next_checkpoint_at: null,
-          drinks_due: 0, section_remaining: 0, section_total: 0, sections, checkpoints: [] });
+          drinks_due: checkpointDue ? 1 : 0, section_remaining: checkpointDue ? 1 : 0, section_total: checkpointDue ? 1 : 0,
+          wheel_available: wheelEntries.length > 0 || Boolean(pendingWheel),
+          sections, checkpoints: checkpointDue ? [{ section_position: 1, checkpoint: 1, due_at: started, satisfied: false }] : [] });
+        if (name === 'get_game_wheel') return respond({ entries: wheelEntries, pending: pendingWheel });
+        if (name === 'bulk_add_wheel_entries') {
+          for (const label of args.p_labels as string[]) {
+            if (!wheelEntries.some((entry) => entry.label.toLowerCase() === label.toLowerCase())) {
+              wheelEntries.push({ id: 'wheel-entry-' + entrySequence++, label });
+            }
+          }
+          return respond(wheelEntries.length);
+        }
+        if (name === 'update_wheel_entry') {
+          wheelEntries = wheelEntries.map((entry) => entry.id === args.p_entry_id ? { ...entry, label: String(args.p_label) } : entry);
+        }
+        if (name === 'delete_wheel_entry') wheelEntries = wheelEntries.filter((entry) => entry.id !== args.p_entry_id);
+        if (name === 'spin_checkpoint_wheel') {
+          if (pendingWheel) return respond({ entries: null, assignment: pendingWheel });
+          pendingWheel = { ...wheelEntries[0], section_position: 1, checkpoint: 1 };
+          return respond({ entries: wheelEntries, assignment: pendingWheel });
+        }
+        if (name === 'complete_wheel_checkpoint') { checkpointDue = false; pendingWheel = null; }
         if (name === 'confirm_leetcode_username') other.leetcode_verified = true;
         if (name === 'bulk_add_problems') for (const [i, row] of (args.p_problems as { title: string; url: string }[]).entries()) problems.push({ ...row, id: `new-${i}`, game_id: gameId, difficulty: args.p_difficulty, created_at: started });
         if (name === 'skip_round') { phase = 'break'; end = new Date().toISOString(); breakEnd = new Date(Date.now() + 900000).toISOString(); }
@@ -76,7 +101,13 @@ async function mockGame(page: Page, admin = false, waiting = false) {
     await page.getByRole('button', { name: 'Let me in' }).click();
     await expect(page.locator('.topbar .user-chip')).toBeVisible();
   }
-  return { calls, signIn, unavailable: () => { verificationUnavailable = true; } };
+  return {
+    calls, signIn, unavailable: () => { verificationUnavailable = true; },
+    setWheel: (labels: string[], due = false) => {
+      wheelEntries = labels.map((label) => ({ id: 'wheel-entry-' + entrySequence++, label }));
+      checkpointDue = due;
+    },
+  };
 }
 
 test('signup collects the LeetCode handle and top navigation preserves the selected game', async ({ page }) => {
@@ -154,12 +185,82 @@ test('provider outages do not award credit', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Verified ✓' })).toHaveCount(0);
 });
 
+test('admins can paste, upload, edit, and remove wheel entries', async ({ page }) => {
+  const fixture = await mockGame(page, true, true);
+  await fixture.signIn();
+  await page.goto(`/admin?game=${gameId}`);
+  const wheel = page.getByRole('region', { name: 'Punishment wheel' });
+  await expect(wheel.getByText('No wheel entries yet.')).toBeVisible();
+  await wheel.getByLabel('Wheel entries', { exact: true }).fill('Tell a joke\nTELL A JOKE');
+  await wheel.getByRole('button', { name: 'Import wheel entries' }).click();
+  const entry = (label: string) => wheel.locator('summary').filter({ hasText: label });
+  await expect(entry('Tell a joke')).toBeVisible();
+  expect(fixture.calls.find(({ name }) => name === 'bulk_add_wheel_entries')?.args.p_labels).toEqual(['Tell a joke']);
+  await wheel.getByLabel('Upload wheel entries').setInputFiles({
+    name: 'wheel.txt', mimeType: 'text/plain', buffer: Buffer.from('Draw a tree\nName a favorite snack\n'),
+  });
+  await wheel.getByRole('button', { name: 'Import wheel entries' }).click();
+  await entry('Draw a tree').click();
+  const editor = wheel.locator('details[open]');
+  await editor.getByLabel('Challenge').fill('Draw a robot');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await entry('Draw a robot').click();
+  await editor.getByRole('button', { name: 'Remove' }).click();
+  await expect(entry('Draw a robot')).toHaveCount(0);
+  await expect(entry('Name a favorite snack')).toBeVisible();
+});
+
+test('a checkpoint draw survives reload and only completion unlocks problems', async ({ page }) => {
+  const fixture = await mockGame(page);
+  await fixture.signIn();
+  await page.goto(`/problems?game=${gameId}`);
+  await expect(page.getByRole('button', { name: 'Verify solution' })).toBeVisible();
+  fixture.setWheel(['Tell a joke'], true);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  const reminder = page.getByRole('dialog', { name: 'A checkpoint for the night' });
+  await expect(reminder.getByRole('link', { name: 'Spin instead' })).toBeVisible();
+  await reminder.getByRole('link', { name: 'Spin instead' }).click();
+  await expect(page.getByRole('heading', { name: 'Checkpoint wheel.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Spin the wheel' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Spinning…' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'Tell a joke' })).toBeVisible();
+  expect(fixture.calls.filter(({ name }) => name === 'spin_checkpoint_wheel')).toHaveLength(1);
+  expect(fixture.calls.filter(({ name }) => name === 'complete_wheel_checkpoint')).toHaveLength(0);
+  await page.getByRole('link', { name: 'Back to problems' }).click();
+  await expect(page.getByRole('heading', { name: 'Checkpoint due' })).toBeVisible();
+  await page.locator('.empty-state').getByRole('link', { name: 'Spin instead' }).click();
+  await page.getByRole('button', { name: 'Completed' }).click();
+  await expect(page.getByText('No checkpoint is due.')).toBeVisible();
+  await page.getByRole('link', { name: 'Back to problems' }).click();
+  await expect(page.getByRole('button', { name: 'Verify solution' })).toBeVisible();
+  expect(fixture.calls.filter(({ name }) => name === 'complete_wheel_checkpoint')).toHaveLength(1);
+  expect(fixture.calls.filter(({ name }) => ['increment_drinks', 'log_checkpoint_drink'].includes(name))).toHaveLength(0);
+});
+
+test('casual wheel handles an empty or long list and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const fixture = await mockGame(page);
+  await fixture.signIn();
+  await page.getByRole('link', { name: 'Wheel', exact: true }).click();
+  await expect(page.getByText('The host hasn’t added wheel entries yet.')).toBeVisible();
+  fixture.setWheel(Array.from({ length: 72 }, (_, index) => 'Challenge ' + (index + 1)));
+  await page.getByRole('button', { name: 'Refresh entries' }).click();
+  await expect(page.getByRole('list', { name: 'Wheel entries' }).getByRole('listitem')).toHaveCount(72);
+  await page.getByRole('button', { name: 'Spin the wheel' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /Challenge \d+/ })).toBeVisible();
+  await expect(page.locator('.wheel-disk')).toHaveCSS('transition-property', 'none');
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(fits).toEqual(true);
+  expect(fixture.calls.filter(({ name }) => ['spin_checkpoint_wheel', 'complete_wheel_checkpoint'].includes(name))).toHaveLength(0);
+});
+
 test('admin settings support problem-file upload before the game starts', async ({ page }) => {
   const fixture = await mockGame(page, true, true);
   await fixture.signIn();
   await page.goto(`/admin?game=${gameId}`);
   await expect(page.getByRole('heading', { name: 'Before the first round' })).toBeVisible();
-  await page.locator('input[type=file]').setInputFiles({ name: 'problems.txt', mimeType: 'text/plain', buffer: Buffer.from('Valid Parentheses | https://leetcode.com/problems/valid-parentheses/\nhttps://leetcode.com/problems/palindrome-number/') });
+  await page.getByLabel('Upload a .txt or .tsv file').setInputFiles({ name: 'problems.txt', mimeType: 'text/plain', buffer: Buffer.from('Valid Parentheses | https://leetcode.com/problems/valid-parentheses/\nhttps://leetcode.com/problems/palindrome-number/') });
   await page.getByRole('button', { name: 'Import 2 problems' }).click();
   await expect(page.locator('.problem-editor-row')).toHaveCount(3);
   expect(fixture.calls.some((call) => call.name === 'bulk_add_problems')).toBe(true);
@@ -190,7 +291,7 @@ test('rules retain instructions with larger text and no horizontal overflow', as
   const fixture = await mockGame(page); await fixture.signIn();
   await page.goto(`/rules?game=${gameId}`);
   await expect(page.getByRole('heading', { name: 'Game rules' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Drink checkpoints' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Checkpoints', exact: true })).toBeVisible();
   expect(await page.locator('.rules-section li').first().evaluate((element) => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(15);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

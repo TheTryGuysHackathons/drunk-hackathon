@@ -1,0 +1,77 @@
+.checkpoint-actions, .wheel-nav, .wheel-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.checkpoint-actions { flex-shrink: 0; }
+.game-dialog .checkpoint-actions, .wheel-nav { margin-block: 16px; }
+.wheel-panel { max-width: 900px; padding: clamp(16px, 4vw, 32px); }
+.wheel-layout { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: center; gap: 26px; }
+.wheel-face { width: 100%; aspect-ratio: 1; position: relative; }
+.wheel-disk {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid #495c3a;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(.12, .66, .12, 1);
+}
+.wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 30px;
+  background: var(--text);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.wheel-hub, .wheel-slice-label {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+.wheel-hub {
+  top: 50%;
+  left: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #495c3a;
+  background: var(--panel);
+  color: var(--lime);
+}
+.wheel-slice-label { color: #18210f; font-weight: 700; }
+.wheel-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 350px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.wheel-legend li { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; }
+.wheel-legend li span { min-width: 28px; text-align: center; border-radius: 4px; color: #18210f; padding-inline: 4px; }
+.wheel-controls { margin-top: 18px; }
+.wheel-controls:empty { display: none; }
+.wheel-result { width: 100%; overflow-wrap: anywhere; }
+.wheel-result:empty { width: 0; }
+.wheel-result strong { color: var(--lime); font-size: 19px; }
+.wheel-editor { margin-top: 20px; }
+.wheel-entry-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 14px; }
+.wheel-entry-form label { flex: 1 1 220px; margin: 0; }
+
+@media (max-width: 720px) {
+  .wheel-layout { grid-template-columns: 1fr; }
+  .wheel-face { max-width: 320px; justify-self: center; }
+  .wheel-legend { max-height: 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-disk { transition: none !important; }
+}

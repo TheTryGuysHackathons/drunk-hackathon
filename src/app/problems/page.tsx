@@ -111,13 +111,13 @@ export default function ProblemsPage() {
     </div>
     {!allowed ? <div className="empty-state panel">
       <LockKeyhole size={34} className="amber" />
-      <h2>{view && view.due > 0 ? 'Drink checkpoint due' : 'Problems are locked'}</h2>
+      <h2>{view && view.due > 0 ? 'Checkpoint due' : 'Problems are locked'}</h2>
       <p>{stateError || (!profile ? 'Sign in and join the game to access problems.'
         : !joined ? 'Join this game from the overview first.'
         : view?.phase === 'break' ? 'Enjoy the break. The next set unlocks when the host starts the next section.'
         : view?.phase === 'awaiting_start' ? 'The break has ended. An admin must start the next section.'
         : view?.phase === 'finished' || view?.phase === 'closed' ? 'The game is over. Problem sets are closed.'
-        : view?.due ? 'Log one drink for each overdue checkpoint to return to the active problem set.'
+        : view?.due ? 'Clear each overdue checkpoint to return to the active problem set.'
         : 'An admin will start the easy section for everyone.')}</p>
       {!profile && <Link className="button" href="/login">Sign in</Link>}
       {view && view.due > 0 && <DrinkProgress />}

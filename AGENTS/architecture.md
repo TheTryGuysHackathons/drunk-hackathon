@@ -28,6 +28,6 @@ Validation completed: ESLint, TypeScript, leaderboard/database tests, production
 
 No invite codes, password reset UI, username editing, realtime subscription dependency, custom submission/grading engines, or user-facing delete flow. Admins update solved totals after grading elsewhere. Add these only if requested. The username is a display handle; login uses email/password. The visual design can be replaced when the user supplies assets.
 
-See `timers-and-problems.md` for the three-section scheduler, checkpoint ledger, problem RLS, admin timing settings, and bulk editor. Apply SQL migrations 001–005 in sequence. See `schema-review.md` for the forward migration, admin-column rename, URL uniqueness, and deletion semantics.
+See `timers-and-problems.md` for the three-section scheduler, checkpoint ledger, problem RLS, admin timing settings, and bulk editor. Apply SQL migrations 001–006 in sequence. See `schema-review.md` for the forward migration, admin-column rename, URL uniqueness, and deletion semantics.
 
 Accepted-result verification, required signup handles, guarded admin skips, file imports, larger typography, and Rules/scoreboard routes are described in `verification-implementation.md`. The user's rules PDF is pending attachment; current instructions reflect the previously agreed rules.

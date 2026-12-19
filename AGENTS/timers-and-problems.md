@@ -14,7 +14,7 @@ Breaks default to 15 minutes. Admins configure all six duration/interval values 
 
 ## State and authority
 
-Apply migrations 001–005 in filename order to a new Supabase project. Migrations 004/005 extend this flow with verified LeetCode solves and admin skip controls; see `verification-implementation.md`. The second migration also backfills three waiting sections for any games already present. It adds `game_sections`, `drink_checkins`, and `game_problems`, plus game creator/break metadata. The creator is captured from the authenticated admin, never trusted from a client-supplied user ID. Existing global admins can manage all games.
+Apply migrations 001–006 in filename order to a new Supabase project. Migrations 004/005 extend this flow with verified LeetCode solves and admin skip controls; see `verification-implementation.md`. The second migration also backfills three waiting sections for any games already present. It adds `game_sections`, `drink_checkins`, and `game_problems`, plus game creator/break metadata. The creator is captured from the authenticated admin, never trusted from a client-supplied user ID. Existing global admins can manage all games.
 
 `get_game_state(game_id)` returns the database timestamp, effective phase, section timestamps/configuration, and only the caller's checkpoint state. Anonymous callers get public timing information without any player's obligations. Timer phases are derived from persisted timestamps, so no cron job or connected host browser is needed to advance elapsed time.
 
@@ -34,19 +34,27 @@ Checkpoints occur at each interval strictly before the deadline, plus one at sec
 
 Required checkpoints are computed from section starts and membership time. A late joiner is responsible for checkpoints after joining, not ones already elapsed. Unpaid checkpoints accumulate, including through breaks and into later sections. All overdue checkpoints must be cleared before problem access resumes.
 
+### Punishment wheel
+
+Admins manage the selected game's wheel under Game settings, using paste or a text file with one challenge per line. The bulk importer trims entries and skips duplicates, and admins can edit or remove entries while the game is active. Use optional, alcohol-free challenges. Existing games start with an empty wheel.
+
+When a checkpoint is due, **Spin instead** opens the checkpoint wheel if there are entries or an unfinished draw. The database assigns the oldest overdue checkpoint one result, which survives refreshes and later wheel edits. The player presses **Completed** to clear that checkpoint without adding a drink. The Wheel tab can also spin the game wheel casually, with no scoring effect.
+
+Migration 006 keeps the existing checkpoint ledger. The bound drink and wheel actions use the same membership lock and check the expected checkpoint before awarding credit. Stale actions cannot clear the next checkpoint. Apply migration 006 before deploying this feature.
+
 `increment_drinks` atomically locks the caller's membership, clears at most the oldest already-due checkpoint, and increments the caller's total. Drinks logged early still increment the scoreboard but never prepay future checkpoints. There is no arbitrary-user argument or client-provided timestamp. `drink_checkins` has no direct client read/write grants. Admin +/- controls remain scoreboard corrections and deliberately do not change checkpoint completion; the UI explains this distinction.
 
-The home timer and personal dashboard show **username: N drinks remaining**, a **due now** count, and checkpoint dots (green completed, amber due, outlined future). Remaining includes future required checkpoints in the current section, while due includes unpaid checkpoints across all sections. At most 40 individual dots are rendered for very long custom schedules, with a remaining-count label; all checkpoints are still enforced.
+The home timer and personal dashboard show **username: N checkpoints remaining**, a **due now** count, and checkpoint dots (green completed, amber due, outlined future). Remaining includes future required checkpoints in the current section, while due includes unpaid checkpoints across all sections. At most 40 individual dots are rendered for very long custom schedules, with a remaining-count label; all checkpoints are still enforced.
 
 ## Reminders
 
 `GameNotifications` is mounted globally so participants receive reminders on every application page. It uses an accessible native dialog and optional desktop notifications requested only by an explicit user click. Events are deduplicated by game/user/section/checkpoint in localStorage, with an in-memory fallback. Dismissing a reminder never clears the lockout.
 
-- Interval: `Time's up, you must finish a drink.`
-- Easy/medium boundary: `Section over! Finish another drink and switch to [next difficulty] problems! You have [configured break] minutes of break.`
+- Interval: `A checkpoint is due.`
+- Easy/medium boundary: a due-checkpoint reminder and the next difficulty and break duration.
 - Break expiry: `Game resumed!` followed by an explicit explanation that the admin must start the next section and problems remain locked meanwhile.
 - Admin start: `Game resumed!` with the new active difficulty.
-- Final boundary: finish-another-drink reminder and all-sections-complete message.
+- Final boundary: an all-sections-complete message and a reminder about remaining checkpoints.
 
 Foreground timing is driven by deadline comparisons, not decrementing counters. Background/suspended/closed browsers cannot guarantee delivery at the exact instant; reopening/resuming catches up using server timestamps and unpaid checkpoint records. Desktop notifications depend on browser permission/support, with the native dialog as the fallback. Reference: https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API.
 

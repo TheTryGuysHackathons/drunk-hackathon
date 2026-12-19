@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
-export const migrations = ['001_initial.sql', '002_sections_and_problems.sql', '003_schema_hardening.sql', '004_leetcode_verification.sql', '005_admin_round_skips.sql'];
+export const migrations = ['001_initial.sql', '002_sections_and_problems.sql', '003_schema_hardening.sql', '004_leetcode_verification.sql', '005_admin_round_skips.sql', '006_punishment_wheel.sql'];
 export async function migrationSql(name: string) {
   return readFile(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8');
 }

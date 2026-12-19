@@ -3,17 +3,18 @@
 import Link from 'next/link';
 import { Beer, Clock3, Play, Timer, SkipForward } from 'lucide-react';
 import { useGame } from './game-provider';
+import { CheckpointActions } from './checkpoint-actions';
 import { GlowCard } from './ui/glow-card';
 import { difficulties, formatTime, timerView } from '@/lib/timer';
 
 export function DrinkProgress() {
-  const { state, now, profile, game, players, busy, mutate, stateError } = useGame();
+  const { state, now, profile, game, players } = useGame();
   if (!state || !profile || !game || !players.some((p) => p.user_id === profile.id)) return null;
   const view = timerView(state, now);
   const total = view.sectionTotal || Math.ceil((state.sections[state.section - 1]?.duration_seconds ?? 0) / (state.sections[state.section - 1]?.interval_seconds ?? 1));
   return <div className={`drink-progress ${view.due > 0 ? 'drink-due' : ''}`}>
-    <div><span className="eyebrow"><Beer size={14} /> {state.difficulty.toUpperCase()} CHECKPOINTS</span><strong>{profile.username}: {view.sectionRemaining || (view.phase === 'waiting' ? total : 0)} drinks remaining</strong><p>{view.due > 0 ? `${view.due} due now across all sections. Log one drink per checkpoint to unlock problems.` : view.phase === 'waiting' ? 'Checkpoints begin when an admin starts the game.' : `${view.completed} of ${view.sectionTotal} completed this section. Early drinks don’t clear future checkpoints.`}</p><div className="checkpoint-dots" aria-label={`${view.completed} completed out of ${total} checkpoints`}>{Array.from({ length: Math.min(total, 40) }, (_, i) => <span key={i} className={i < view.completed ? 'done' : i < view.completed + view.sectionDue ? 'due' : ''} />)}{total > 40 && <small>+{total - 40}</small>}</div></div>
-    {view.due > 0 && view.phase !== 'closed' && <button className="button" disabled={busy || Boolean(stateError)} onClick={() => void mutate('increment_drinks', { p_game_id: game.id }, 'Drink logged. One checkpoint cleared.')}>{busy ? 'Logging…' : 'Log a drink'}</button>}
+    <div><span className="eyebrow"><Beer size={14} /> {state.difficulty.toUpperCase()} CHECKPOINTS</span><strong>{profile.username}: {view.sectionRemaining || (view.phase === 'waiting' ? total : 0)} checkpoints remaining</strong><p>{view.due > 0 ? `${view.due} due now across all sections. Clear each overdue checkpoint to unlock problems.` : view.phase === 'waiting' ? 'Checkpoints begin when an admin starts the game.' : `${view.completed} of ${view.sectionTotal} completed this section. Early drinks don’t clear future checkpoints.`}</p><div className="checkpoint-dots" aria-label={`${view.completed} completed out of ${total} checkpoints`}>{Array.from({ length: Math.min(total, 40) }, (_, i) => <span key={i} className={i < view.completed ? 'done' : i < view.completed + view.sectionDue ? 'due' : ''} />)}{total > 40 && <small>+{total - 40}</small>}</div></div>
+    {view.due > 0 && <CheckpointActions />}
   </div>;
 }
 
