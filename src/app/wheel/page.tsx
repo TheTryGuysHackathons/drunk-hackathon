@@ -27,12 +27,16 @@ function WheelFace({ entries, rotation }: { entries: WheelEntry[]; rotation: num
         transform: 'rotate(' + rotation + 'deg)',
         transitionDuration: spinDuration + 'ms',
       }}>
-        {entries.length <= 12 && entries.map((entry, index) => {
+        {entries.map((entry, index) => {
           const angle = (index + 0.5) * step * Math.PI / 180;
+          const degrees = (index + 0.5) * step;
+          const showText = entries.length <= 24;
           return <span className="wheel-slice-label" key={entry.id} style={{
-            left: 50 + 35 * Math.sin(angle) + '%',
-            top: 50 - 35 * Math.cos(angle) + '%',
-          }}>{index + 1}</span>;
+            left: 50 + 30 * Math.sin(angle) + '%',
+            top: 50 - 30 * Math.cos(angle) + '%',
+            transform: `translate(-50%, -50%) rotate(${degrees > 90 && degrees < 270 ? degrees + 90 : degrees - 90}deg)`,
+            fontSize: entries.length > 16 ? '9px' : '11px',
+          }} title={entry.label}>{index + 1}{showText && <> · {entry.label}</>}</span>;
         })}
         <div className="wheel-hub"><Disc3 size={26} /></div>
       </div>

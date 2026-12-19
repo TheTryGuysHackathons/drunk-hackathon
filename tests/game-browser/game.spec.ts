@@ -244,8 +244,12 @@ test('casual wheel handles an empty or long list and respects reduced motion', a
   await fixture.signIn();
   await page.getByRole('link', { name: 'Wheel', exact: true }).click();
   await expect(page.getByText('The host hasn’t added wheel entries yet.')).toBeVisible();
-  fixture.setWheel(Array.from({ length: 72 }, (_, index) => 'Challenge ' + (index + 1)));
+  fixture.setWheel(Array.from({ length: 20 }, (_, index) => 'Challenge ' + (index + 1)));
   await page.getByRole('button', { name: 'Refresh entries' }).click();
+  await expect(page.locator('.wheel-slice-label')).toHaveCount(20);
+  await expect(page.locator('.wheel-slice-label').first()).toContainText('Challenge 1');
+  fixture.setWheel(Array.from({ length: 72 }, (_, index) => 'Challenge ' + (index + 1)));
+  await page.reload();
   await expect(page.getByRole('list', { name: 'Wheel entries' }).getByRole('listitem')).toHaveCount(72);
   await page.getByRole('button', { name: 'Spin the wheel' }).click();
   await expect(page.getByRole('status').filter({ hasText: /Challenge \d+/ })).toBeVisible();

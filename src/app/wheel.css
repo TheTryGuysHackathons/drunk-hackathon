@@ -46,7 +46,17 @@
   background: var(--panel);
   color: var(--lime);
 }
-.wheel-slice-label { color: #18210f; font-weight: 700; }
+.wheel-slice-label {
+  width: 34%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #18210f;
+  font-weight: 700;
+  line-height: 1.15;
+  display: block;
+  text-align: center;
+}
 .wheel-legend {
   list-style: none;
   margin: 0;
