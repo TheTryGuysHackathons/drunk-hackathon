@@ -26,6 +26,8 @@ Apply migrations 001–005 in filename order to a new Supabase project. Migratio
 
 The browser polls state every three seconds and renders the countdown between polls using its offset from server time. Focus/visibility changes trigger a fresh synchronization. Clients independently hide problem links as local deadlines pass; SQL RLS remains authoritative regardless of browser clocks or cached UI. Snapshot data is scoped to both game and current profile so user switches cannot reuse someone else's checkpoint state.
 
+The problem room keeps the current list visible during its ten-second background refresh and shows loading only while fetching a new game, player, or difficulty's list. Verification feedback appears below the list so the tabs and rows keep their position.
+
 ## Drink checkpoints and remaining-drink visualization
 
 Checkpoints occur at each interval strictly before the deadline, plus one at section end. A coincident interval/end is a single checkpoint. Non-divisible durations still receive a final checkpoint. Each section's count is `ceil(duration / interval)`.

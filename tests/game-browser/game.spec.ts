@@ -107,12 +107,49 @@ test('a verified solve updates once', async ({ page }) => {
   expect(fixture.calls.filter((call) => call.name === 'verify')).toHaveLength(1);
 });
 
+test('the problem list stays in place while a background refresh is pending', async ({ page }) => {
+  const fixture = await mockGame(page);
+  await fixture.signIn();
+  await page.clock.install();
+  let holdPolling = false;
+  let releasePoll = () => {};
+  let notifyPoll = () => {};
+  const refreshing = new Promise<void>((resolve) => { notifyPoll = resolve; });
+  const gate = new Promise<void>((resolve) => { releasePoll = resolve; });
+  await page.route('**/rest/v1/game_problems?*', async (route) => {
+    if (holdPolling) {
+      notifyPoll();
+      await gate;
+    }
+    await route.fallback();
+  });
+  await page.goto(`/problems?game=${gameId}`);
+  const list = page.locator('.problem-list');
+  await expect(list.getByText('Two Sum')).toBeVisible();
+  holdPolling = true;
+  try {
+    await page.clock.fastForward(10000);
+    await refreshing;
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(list.getByText('Two Sum')).toBeVisible();
+    await expect(page.getByText('Loading unlocked problems…')).toHaveCount(0);
+    await expect(list.getByRole('button', { name: 'Verify solution' })).toBeEnabled();
+  } finally {
+    releasePoll();
+  }
+});
+
 test('provider outages do not award credit', async ({ page }) => {
   const fixture = await mockGame(page); fixture.unavailable();
   await fixture.signIn();
   await page.goto(`/problems?game=${gameId}`);
-  await page.getByRole('button', { name: 'Verify solution' }).click();
+  const list = page.locator('.problem-list');
+  await expect(list).toBeVisible();
+  const listPosition = () => list.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
+  const before = await listPosition();
+  await list.getByRole('button', { name: 'Verify solution' }).click();
   await expect(page.getByText('LeetCode verification is unavailable. Try again shortly or ask an admin.')).toBeVisible();
+  expect(await listPosition()).toBeCloseTo(before, 0);
   await expect(page.getByRole('button', { name: 'Verify solution' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Verified ✓' })).toHaveCount(0);
 });

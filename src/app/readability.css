@@ -79,7 +79,8 @@ label small, code { font-size: 12px; }
 .problem-list li { gap: 15px; flex-wrap: wrap; }
 .problem-list li > strong { font-size: 16px; flex: 1; }
 .problem-list li > .mono { font-size: 13px; }
-.problem-list .button { min-width: 120px; }
+.problem-list .button { flex: 0 0 136px; }
+.problem-feedback { margin-top: 16px; }
 .problem-note { font-size: 12px; }
 .problem-list-title > .pill { font-size: 10px; }
 .admin-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }
